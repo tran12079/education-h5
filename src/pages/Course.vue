@@ -49,7 +49,7 @@
             <!-- 文字類型 -->
             <div v-else-if="lesson.type === 'text'" class="lesson-text">
               <h2>{{ lesson.content?.title }}</h2>
-              <div class="content-text" v-html="formatContent(lesson.content?.content)"></div>
+              <div class="content-text" v-html="formatContent(lesson.content?.content ?? '')"></div>
               <div class="lesson-actions">
                 <van-button 
                   v-if="currentLessonIndex > 0"
@@ -155,27 +155,30 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { showToast } from 'vant'
-import { coursesAPI, lessonsAPI } from '../lib/supabase'
+import { coursesAPI, lessonsAPI, type Course, type Lesson } from '../lib/supabase'
 import { useLearningStore } from '../store/learning'
 
 const route = useRoute()
 const router = useRouter()
 const learningStore = useLearningStore()
 
-const course = ref(null)
-const lessons = ref([])
+const course = ref<Course | null>(null)
+const lessons = ref<Lesson[]>([])
 const loading = ref(true)
 const currentLessonIndex = ref(0)
-const selectedAnswer = ref(null)
+const selectedAnswer = ref<number | null>(null)
 const showResult = ref(false)
 const isCorrect = ref(false)
-const videoRef = ref(null)
+const videoRef = ref<HTMLVideoElement | null>(null)
 const watchedTime = ref(0)
 const videoDuration = ref(0)
 const requiredWatchTime = ref(0) // 必須觀看的最短時間
+
+// 測驗結果訊息
+const resultMessage = computed(() => (isCorrect.value ? '回答正確！' : '答案錯誤，請重新選擇'))
 
 // 計算進度百分比
 const progressPercentage = computed(() => {
@@ -216,7 +219,7 @@ const fetchCourseDetail = async () => {
     
     // 獲取當前進度
     const progress = learningStore.getCourseProgress(courseId)
-    currentLessonIndex.value = progress.currentPage
+    currentLessonIndex.value = progress.value.currentPage
     
     // 如果章節為空，設置為0
     if (lessons.value.length > 0 && currentLessonIndex.value >= lessons.value.length) {

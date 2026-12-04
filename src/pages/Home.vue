@@ -57,13 +57,13 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
-import { coursesAPI } from '../lib/supabase'
+import { coursesAPI, type Course } from '../lib/supabase'
 import { useLearningStore } from '../store/learning'
 
 const router = useRouter()
 const learningStore = useLearningStore()
 
-const courses = ref([])
+const courses = ref<Course[]>([])
 const loading = ref(true)
 const userEmail = ref('')
 
@@ -81,7 +81,7 @@ const fetchCourses = async () => {
 }
 
 // 獲取總章節數
-const getTotalLessons = (courseId: string) => {
+const getTotalLessons = (_courseId: string) => {
   // 這裡可以從 store 中獲取，或者實現一個獲取章節數的 API
   // 暫時返回估計值
   return 10

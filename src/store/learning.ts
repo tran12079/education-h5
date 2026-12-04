@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import { progressAPI } from '../lib/supabase'
+import { coursesAPI, progressAPI } from '../lib/supabase'
 
 interface CourseProgress {
   courseId: string
@@ -16,7 +16,7 @@ export const useLearningStore = defineStore('learning', () => {
   const getUserProgress = async (email: string) => {
     userEmail.value = email
     // 獲取該用戶所有課程的進度
-    const { data: courses } = await import('../lib/supabase').then(m => m.coursesAPI.getCourses())
+    const courses = await coursesAPI.getCourses()
     
     for (const course of courses) {
       const progress = await progressAPI.getProgress(email, course.id)
