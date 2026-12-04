@@ -1,9 +1,19 @@
 <script setup lang="ts">
-// 移除默認的 HelloWorld 組件
+import { ref } from 'vue'
+import SiteLock from './components/SiteLock.vue'
+import { getRole, isLockEnabled } from './lib/auth'
+
+// 未設定密碼就不鎖定（方便本地開發）；有設定密碼且本次尚未登入就顯示密碼畫面
+const unlocked = ref(!isLockEnabled() || getRole() !== null)
+
+const onUnlocked = () => {
+  unlocked.value = true
+}
 </script>
 
 <template>
-  <router-view />
+  <SiteLock v-if="!unlocked" @unlocked="onUnlocked" />
+  <router-view v-else />
 </template>
 
 <style>

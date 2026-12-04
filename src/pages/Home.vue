@@ -5,8 +5,11 @@
       <h1>教育平台</h1>
       <div class="header-right">
         <span class="user-info">{{ userEmail || '未登錄' }}</span>
-        <van-button size="small" plain round @click="goAdmin" class="admin-btn">
+        <van-button v-if="isAdminRole" size="small" plain round @click="goAdmin" class="admin-btn">
           管理
+        </van-button>
+        <van-button size="small" plain round @click="lockSite" class="admin-btn">
+          鎖定
         </van-button>
       </div>
     </div>
@@ -109,9 +112,12 @@ import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { coursesAPI, lessonsAPI, type Course } from '../lib/supabase'
 import { useLearningStore } from '../store/learning'
+import { isAdmin, lock } from '../lib/auth'
 
 const router = useRouter()
 const learningStore = useLearningStore()
+
+const isAdminRole = ref(isAdmin())
 
 const courses = ref<Course[]>([])
 const loading = ref(true)
@@ -182,6 +188,12 @@ const goToCourse = (courseId: string) => {
 // 前往管理後台
 const goAdmin = () => {
   router.push('/admin')
+}
+
+// 重新上鎖（清除本次登入身分，回到密碼畫面）
+const lockSite = () => {
+  lock()
+  window.location.reload()
 }
 
 // 初始化
