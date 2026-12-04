@@ -112,6 +112,76 @@
               </div>
             </div>
 
+            <!-- 圖紙類型 -->
+            <div v-else-if="lesson.type === 'image'" class="lesson-image">
+              <h2>{{ lesson.content?.title }}</h2>
+              <div class="drawing-wrap">
+                <img
+                  v-if="lesson.content?.image_url"
+                  :src="lesson.content?.image_url"
+                  :alt="lesson.content?.title || '圖紙'"
+                  class="drawing-img"
+                />
+                <van-empty v-else description="尚未上傳圖紙" />
+              </div>
+              <div
+                v-if="lesson.content?.description"
+                class="content-text"
+                v-html="formatContent(lesson.content?.description ?? '')"
+              ></div>
+              <div class="lesson-actions">
+                <van-button
+                  v-if="currentLessonIndex > 0"
+                  type="default"
+                  size="large"
+                  round
+                  @click="prevLesson"
+                >
+                  上一頁
+                </van-button>
+                <van-button
+                  type="primary"
+                  size="large"
+                  round
+                  @click="nextLesson"
+                  :disabled="!canGoNext"
+                >
+                  下一頁
+                </van-button>
+              </div>
+            </div>
+
+            <!-- SOP 步驟類型 -->
+            <div v-else-if="lesson.type === 'sop'" class="lesson-sop">
+              <h2>{{ lesson.content?.title }}</h2>
+              <ol class="sop-steps">
+                <li v-for="(step, index) in lesson.content?.steps ?? []" :key="index" class="sop-step">
+                  <span class="sop-step-num">{{ index + 1 }}</span>
+                  <span class="sop-step-text" v-html="formatContent(step)"></span>
+                </li>
+              </ol>
+              <div class="lesson-actions">
+                <van-button
+                  v-if="currentLessonIndex > 0"
+                  type="default"
+                  size="large"
+                  round
+                  @click="prevLesson"
+                >
+                  上一頁
+                </van-button>
+                <van-button
+                  type="primary"
+                  size="large"
+                  round
+                  @click="nextLesson"
+                  :disabled="!canGoNext"
+                >
+                  下一頁
+                </van-button>
+              </div>
+            </div>
+
             <!-- 測驗類型 -->
             <div v-else-if="lesson.type === 'quiz'" class="lesson-quiz">
               <h2>{{ lesson.content?.title }}</h2>
@@ -503,6 +573,69 @@ onMounted(() => {
 
 .next-button {
   width: 100%;
+}
+
+/* 圖紙樣式 */
+.lesson-image h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16px;
+}
+
+.drawing-wrap {
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+}
+
+.drawing-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+
+/* SOP 步驟樣式 */
+.lesson-sop h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16px;
+}
+
+.sop-steps {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sop-step {
+  display: flex;
+  gap: 12px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  line-height: 1.5;
+  font-size: 15px;
+  color: #333;
+}
+
+.sop-step-num {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  border-radius: 50%;
+  background: #667eea;
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
 }
 
 /* 按鈕樣式 */
