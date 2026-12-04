@@ -22,7 +22,6 @@
         <van-card
           v-for="course in courses"
           :key="course.id"
-          :price="course.title"
           :desc="course.description || ''"
           :thumb="course.cover_url || '/default-cover.jpg'"
           class="course-card"
