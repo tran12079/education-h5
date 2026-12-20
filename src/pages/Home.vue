@@ -14,6 +14,12 @@
       </div>
     </div>
 
+    <!-- 培訓考試入口 -->
+    <router-link class="exam-entry" to="/exam">
+      <span class="exam-entry-title">📝 公司培訓考試</span>
+      <span class="exam-entry-sub">模擬考試・闖關練習・申論題，點此前往</span>
+    </router-link>
+
     <!-- 搜尋 -->
     <div class="search-bar">
       <van-search
@@ -248,6 +254,29 @@ onMounted(() => {
   color: #fff;
   border-color: rgba(255, 255, 255, 0.8);
   background: rgba(255, 255, 255, 0.15);
+}
+
+.exam-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 16px 16px 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+.exam-entry-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.exam-entry-sub {
+  font-size: 13px;
+  opacity: 0.9;
 }
 
 .search-bar {
