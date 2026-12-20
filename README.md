@@ -44,16 +44,11 @@
    # 開發環境配置
    VITE_APP_TITLE=教育平台
    VITE_APP_ENV=development
-
-   # 雙角色密碼鎖（選填；未設定時不鎖定，方便本地開發）
-   VITE_EMPLOYEE_PASSWORD=員工密碼
-   VITE_ADMIN_PASSWORD=管理員密碼
    ```
 
    **注意：**
    - `VITE_SUPABASE_URL`：從 Supabase Settings → API 複製的 Project URL
    - `VITE_SUPABASE_ANON_KEY`：從 Supabase Settings → API 複製的 anon public key
-   - `VITE_EMPLOYEE_PASSWORD` / `VITE_ADMIN_PASSWORD`：雙角色密碼鎖的員工與管理員密碼（見下方「權限與管理後台」）。部署到 Vercel 時請在 Vercel 的 Environment Variables 設定，不要把真實密碼寫進 repo
 
 ### 📋 步驟三：安裝依賴
 
@@ -80,28 +75,21 @@ npm run dev
 education-h5/
 ├── public/                 # 靜態資源
 ├── src/
-│   ├── assets/             # 圖片等資源
 │   ├── components/         # 公共組件
-│   │   └── SiteLock.vue    # 雙角色密碼鎖畫面
 │   ├── lib/               # 工具函數和 API 封裝
-│   │   ├── supabase.ts     # Supabase 客戶端
-│   │   └── auth.ts         # 雙角色（員工／管理員）密碼鎖邏輯
-│   ├── pages/              # 頁面組件
-│   │   ├── Home.vue        # 首頁（課程列表）
-│   │   ├── Course.vue      # 課程詳情頁
-│   │   ├── Admin.vue       # 管理後台（課程管理）
-│   │   └── AdminCourse.vue # 管理後台（單一課程編輯）
-│   ├── router/             # 路由配置（含管理後台權限守衛）
-│   ├── store/              # Pinia 狀態管理
-│   │   ├── index.ts        # Pinia 配置
-│   │   └── learning.ts     # 學習進度管理
-│   ├── App.vue             # 根組件
-│   ├── main.ts             # 入口檔案
-│   └── style.css           # 全域樣式
-├── vercel.json             # Vercel SPA fallback（直接開 /admin 等路徑不 404）
-├── vite.config.ts          # Vite 配置
-├── .env.example            # 環境變數範本
-└── README.md               # 說明文件
+│   │   └── supabase.ts    # Supabase 客戶端
+│   ├── pages/             # 頁面組件
+│   │   ├── Home.vue       # 首頁（課程列表）
+│   │   └── Course.vue     # 課程詳情頁
+│   ├── router/            # 路由配置
+│   ├── store/             # Pinia 狀態管理
+│   │   ├── index.ts       # Pinia 配置
+│   │   └── learning.ts    # 學習進度管理
+│   ├── App.vue            # 根組件
+│   └── main.ts            # 入口檔案
+├── postcss.config.js      # PostCSS 配置
+├── .env.example           # 環境變數範本
+└── README.md             # 說明文件
 ```
 
 ## 🎨 技術棧
@@ -121,30 +109,12 @@ education-h5/
 - **學習進度追踪**：自動保存學習進度到 Supabase
 - **多媒體支持**：文字、影片、測驗多種學習形式
 - **防作弊機制**：影片必須觀看指定比例才能繼續
-- **雙角色密碼鎖**：員工與管理員使用不同密碼登入（見下方說明）
-- **管理後台**：管理員可直接在網頁後台管理課程內容，不必再手寫 SQL
 
 ### 📚 學習模式
 1. **封面模式**：課程介紹和開始學習
 2. **文字模式**：圖文內容展示（支援簡單 Markdown）
 3. **影片模式**：影片播放器，防止快進
 4. **測驗模式**：單選題測驗，答對才能繼續
-
-## 🔐 權限與管理後台
-
-網站有簡易的雙角色密碼鎖，密碼由環境變數提供：
-
-| 角色 | 環境變數 | 權限 |
-| --- | --- | --- |
-| 員工 | `VITE_EMPLOYEE_PASSWORD` | 只能讀取／學習課程 |
-| 管理員 | `VITE_ADMIN_PASSWORD` | 全部權限，含管理後台 |
-
-- 未設定密碼環境變數時不鎖定，方便本地開發。
-- 登入身分存在瀏覽器的 sessionStorage，關閉分頁後需重新輸入密碼。
-- 管理後台路徑為 `/admin`，單一課程編輯為 `/admin/course/:id`；非管理員直接輸入網址會被路由守衛擋回首頁。
-- 課程頁路徑為 `/course/:id`。`vercel.json` 已設定 SPA fallback，直接開啟或重新整理這些路徑不會 404。
-
-> ⚠️ 安全提醒：這是前端密碼鎖，`VITE_` 開頭的環境變數會被打包進前端程式，懂技術的人有機會從程式碼中看到密碼。它適合擋一般使用者誤入，不等於真正的帳號權限系統；若課程內容需要嚴格保護，請改用 Supabase Auth + RLS 等後端驗證。
 
 ## 🚀 部署指南
 
@@ -191,8 +161,6 @@ education-h5/
      ```
      VITE_SUPABASE_URL=https://你的項目ID.supabase.co
      VITE_SUPABASE_ANON_KEY=你的-anon-key-在這裡
-     VITE_EMPLOYEE_PASSWORD=員工密碼
-     VITE_ADMIN_PASSWORD=管理員密碼
      ```
    - 點擊 "Deploy"
 
@@ -232,10 +200,7 @@ education-h5/
 ## 🔧 常見問題
 
 ### Q: 如何修改課程內容？
-A: 用管理員密碼登入後，進入 `/admin` 管理後台即可管理課程；也可以直接在 Supabase 的 SQL Editor 中執行 UPDATE 語句來修改 courses 和 lessons 表的內容。
-
-### Q: 忘記員工／管理員密碼怎麼辦？
-A: 密碼設定在 Vercel 的 Environment Variables（`VITE_EMPLOYEE_PASSWORD` / `VITE_ADMIN_PASSWORD`），到 Vercel 專案設定中查看或修改，改完重新部署即可。
+A: 直接在 Supabase 的 SQL Editor 中執行 UPDATE 語句來修改 courses 和 lessons 表的內容。
 
 ### Q: 影片無法播放？
 A: 確保：
@@ -267,3 +232,4 @@ MIT License
 ---
 
 🎉 **恭喜！你的教育平台已經成功部署！** 🎉
+<!-- 自動部署測試 2026-12-20 -->
