@@ -15,14 +15,10 @@
     </div>
 
     <!-- 培訓考試入口 -->
-    <router-link v-if="isAdminRole" class="exam-entry" to="/exam">
+    <router-link class="exam-entry" to="/exam">
       <span class="exam-entry-title">📝 公司培訓考試</span>
       <span class="exam-entry-sub">模擬考試・闖關練習・申論題，點此前往</span>
     </router-link>
-    <div v-else class="exam-entry exam-entry-disabled">
-      <span class="exam-entry-title">📝 公司培訓考試</span>
-      <span class="exam-entry-sub">僅管理員可開啟</span>
-    </div>
 
     <!-- 搜尋 -->
     <div class="search-bar">
@@ -282,8 +278,6 @@ onMounted(() => {
   font-size: 13px;
   opacity: 0.9;
 }
-
-.exam-entry-disabled { opacity: 0.55; pointer-events: none; }
 
 .search-bar {
   padding: 12px 16px 0;
